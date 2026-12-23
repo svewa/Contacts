@@ -324,8 +324,8 @@ class ViewContactActivity : ContactActivity() {
     }
 
     private fun setupNames() {
-        var displayName = contact!!.getNameToDisplay()
-        if (contact!!.nickname.isNotEmpty()) {
+        var displayName = config.getContactDisplayInfo(contact!!).primaryName
+        if (config.contactNameFormat == CONTACT_NAME_FORMAT_FULL_NAME && contact!!.nickname.isNotEmpty()) {
             displayName += " (${contact!!.nickname})"
         }
 

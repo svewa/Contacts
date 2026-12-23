@@ -151,8 +151,9 @@ abstract class MyViewPagerFragment<Binding : MyViewPagerFragment.InnerBinding>(c
             currentHash += it.getHashWithoutPrivatePhoto()
         }
 
-        if (currentHash != lastHashCode || skipHashComparing || filtered.isEmpty()) {
+        if (currentHash != lastHashCode || skipHashComparing || forceListRedraw || filtered.isEmpty()) {
             skipHashComparing = false
+            forceListRedraw = false
             lastHashCode = currentHash
             activity?.runOnUiThread {
                 setupContacts(filtered)

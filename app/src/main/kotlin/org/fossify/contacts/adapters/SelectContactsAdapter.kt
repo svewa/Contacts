@@ -97,7 +97,8 @@ class SelectContactsAdapter(
                 contactCheckbox.setColors(root.context.getProperTextColor(), root.context.getProperPrimaryColor(), root.context.getProperBackgroundColor())
                 val textColor = root.context.getProperTextColor()
 
-                val fullName = contact.getNameToDisplay()
+                val displayInfo = config.getContactDisplayInfo(contact)
+                val fullName = displayInfo.primaryName
                 contactName.text = if (textToHighlight.isEmpty()) fullName else {
                     if (fullName.contains(textToHighlight, true)) {
                         fullName.highlightTextPart(textToHighlight, adjustedPrimaryColor)
@@ -108,6 +109,13 @@ class SelectContactsAdapter(
 
                 contactName.setTextColor(textColor)
                 contactName.setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
+
+                contactSecondary?.apply {
+                    text = displayInfo.secondaryInfo
+                    beVisibleIf(displayInfo.hasSecondaryInfo)
+                    setTextColor(textColor.adjustAlpha(0.6f))
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.85f)
+                }
 
                 contactNumber?.apply {
                     val phoneNumberToUse = if (textToHighlight.isEmpty()) {
@@ -202,6 +210,7 @@ class SelectContactsAdapter(
 
     private interface ItemAddFavoriteBinding : ViewBinding {
         val contactName: TextView
+        val contactSecondary: TextView?
         val contactNumber: TextView?
         val contactTmb: ImageView
         val contactCheckbox: MyAppCompatCheckbox
@@ -209,6 +218,7 @@ class SelectContactsAdapter(
 
     private class ItemAddFavoriteWithoutNumberBindingAdapter(val binding: ItemAddFavoriteWithoutNumberBinding) : ItemAddFavoriteBinding {
         override val contactName: TextView = binding.contactName
+        override val contactSecondary: TextView = binding.contactSecondary
         override val contactNumber: TextView? = null
         override val contactTmb: ImageView = binding.contactTmb
         override val contactCheckbox: MyAppCompatCheckbox = binding.contactCheckbox
@@ -217,6 +227,7 @@ class SelectContactsAdapter(
 
     private class ItemAddFavoriteWithNumberBindingAdapter(val binding: ItemAddFavoriteWithNumberBinding) : ItemAddFavoriteBinding {
         override val contactName: TextView = binding.contactName
+        override val contactSecondary: TextView = binding.contactSecondary
         override val contactNumber: TextView = binding.contactNumber
         override val contactTmb: ImageView = binding.contactTmb
         override val contactCheckbox: MyAppCompatCheckbox = binding.contactCheckbox

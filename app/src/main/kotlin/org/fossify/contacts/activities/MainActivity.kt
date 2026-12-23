@@ -46,6 +46,9 @@ class MainActivity : SimpleActivity(), RefreshContactsListener {
     private var storedStartNameWithSurname = false
     private var storedFontSize = 0
     private var storedShowTabs = 0
+    private var storedContactNameFormat = 0
+    private var storedShowContactCompany = false
+    private var storedShowContactJobTitle = false
 
     override var isSearchBarEnabled = true
 
@@ -122,6 +125,16 @@ class MainActivity : SimpleActivity(), RefreshContactsListener {
         if (storedFontSize != configFontSize) {
             getAllFragments().forEach {
                 it?.fontSizeChanged()
+            }
+        }
+
+        val contactDisplayChanged = storedContactNameFormat != config.contactNameFormat ||
+            storedShowContactCompany != config.showContactCompany ||
+            storedShowContactJobTitle != config.showContactJobTitle
+        if (contactDisplayChanged) {
+            getAllFragments().forEach {
+                it?.forceListRedraw = true
+                it?.skipHashComparing = true
             }
         }
 
@@ -245,6 +258,9 @@ class MainActivity : SimpleActivity(), RefreshContactsListener {
             storedStartNameWithSurname = startNameWithSurname
             storedShowTabs = showTabs
             storedFontSize = fontSize
+            storedContactNameFormat = contactNameFormat
+            storedShowContactCompany = showContactCompany
+            storedShowContactJobTitle = showContactJobTitle
         }
     }
 

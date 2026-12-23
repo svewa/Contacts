@@ -54,6 +54,9 @@ class SettingsActivity : SimpleActivity() {
         setupEnableNumberFormatting()
         setupShowContactsWithNumbers()
         setupStartNameWithSurname()
+        setupContactNameFormat()
+        setupShowCompany()
+        setupShowJobTitle()
         setupMergeDuplicateContacts()
         setupShowCallConfirmation()
         setupShowDialpadButton()
@@ -71,6 +74,7 @@ class SettingsActivity : SimpleActivity() {
             binding.settingsGeneralSettingsLabel,
             binding.settingsMainScreenLabel,
             binding.settingsListViewLabel,
+            binding.settingsContactDisplayLabel,
             binding.settingsBackupsLabel,
             binding.settingsMigratingLabel
         ).forEach {
@@ -194,6 +198,48 @@ class SettingsActivity : SimpleActivity() {
         binding.settingsStartNameWithSurnameHolder.setOnClickListener {
             binding.settingsStartNameWithSurname.toggle()
             config.startNameWithSurname = binding.settingsStartNameWithSurname.isChecked
+        }
+    }
+
+    private fun setupContactNameFormat() {
+        binding.settingsContactNameFormat.text = getContactNameFormatText()
+        binding.settingsContactNameFormatHolder.setOnClickListener {
+            val items = arrayListOf(
+                RadioItem(CONTACT_NAME_FORMAT_FULL_NAME, getString(R.string.contact_name_format_full_name)),
+                RadioItem(CONTACT_NAME_FORMAT_FULL_NAME_WITH_NICKNAME, getString(R.string.contact_name_format_full_name_with_nickname)),
+                RadioItem(CONTACT_NAME_FORMAT_NICKNAME_AND_SURNAME, getString(R.string.contact_name_format_nickname_and_surname)),
+                RadioItem(CONTACT_NAME_FORMAT_NICKNAME_ONLY, getString(R.string.contact_name_format_nickname_only))
+            )
+
+            RadioGroupDialog(this@SettingsActivity, items, config.contactNameFormat) {
+                config.contactNameFormat = it as Int
+                binding.settingsContactNameFormat.text = getContactNameFormatText()
+            }
+        }
+    }
+
+    private fun getContactNameFormatText() = getString(
+        when (config.contactNameFormat) {
+            CONTACT_NAME_FORMAT_FULL_NAME_WITH_NICKNAME -> R.string.contact_name_format_full_name_with_nickname
+            CONTACT_NAME_FORMAT_NICKNAME_AND_SURNAME -> R.string.contact_name_format_nickname_and_surname
+            CONTACT_NAME_FORMAT_NICKNAME_ONLY -> R.string.contact_name_format_nickname_only
+            else -> R.string.contact_name_format_full_name
+        }
+    )
+
+    private fun setupShowCompany() {
+        binding.settingsShowCompany.isChecked = config.showContactCompany
+        binding.settingsShowCompanyHolder.setOnClickListener {
+            binding.settingsShowCompany.toggle()
+            config.showContactCompany = binding.settingsShowCompany.isChecked
+        }
+    }
+
+    private fun setupShowJobTitle() {
+        binding.settingsShowJobTitle.isChecked = config.showContactJobTitle
+        binding.settingsShowJobTitleHolder.setOnClickListener {
+            binding.settingsShowJobTitle.toggle()
+            config.showContactJobTitle = binding.settingsShowJobTitle.isChecked
         }
     }
 

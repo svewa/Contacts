@@ -103,6 +103,16 @@
         <item quantity="other">%d groups</item>
     </plurals>
 
+    <!-- Contact display -->
+    <string name="contact_display">Contact display</string>
+    <string name="contact_name_format">Name format</string>
+    <string name="contact_name_format_full_name">Full name</string>
+    <string name="contact_name_format_full_name_with_nickname">Full name with nickname</string>
+    <string name="contact_name_format_nickname_and_surname">Nickname and surname</string>
+    <string name="contact_name_format_nickname_only">Nickname only</string>
+    <string name="show_company">Show company</string>
+    <string name="show_job_title">Show job title</string>
+
     <!-- FAQ -->
     <string name="faq_1_title">I want to change what fields are visible at contacts. Can I do it?</string>
     <string name="faq_1_text">Yes, all you have to do is go in Settings -> Manage shown contact fields. There you can select what fields should be visible. Some of them are even disabled by default, so you might find some new ones there.</string>

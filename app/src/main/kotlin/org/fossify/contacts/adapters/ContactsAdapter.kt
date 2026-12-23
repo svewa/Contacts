@@ -71,6 +71,7 @@ class ContactsAdapter(
     var startNameWithSurname = config.startNameWithSurname
     var showContactThumbnails = config.showContactThumbnails
     var showPhoneNumbers = config.showPhoneNumbers
+    private var lastDisplaySignature = activity.config.getContactDisplayPreferences() to activity.config.startNameWithSurname
     var fontSize = activity.getTextSize()
     var onDragEndListener: (() -> Unit)? = null
 
@@ -181,7 +182,11 @@ class ContactsAdapter(
     private fun getItemWithKey(key: Int): Contact? = contactItems.firstOrNull { it.id == key }
 
     fun updateItems(newItems: List<Contact>, highlightText: String = "") {
-        if (newItems.hashCode() != contactItems.hashCode()) {
+        val displaySignature = config.getContactDisplayPreferences() to config.startNameWithSurname
+        val displayChanged = displaySignature != lastDisplaySignature
+        lastDisplaySignature = displaySignature
+
+        if (newItems.hashCode() != contactItems.hashCode() || displayChanged) {
             contactItems = newItems.toMutableList()
             textToHighlight = highlightText
             notifyDataSetChanged()
@@ -200,7 +205,7 @@ class ContactsAdapter(
     private fun askConfirmDelete() {
         val itemsCnt = selectedKeys.size
         val items = if (itemsCnt == 1) {
-            "\"${getSelectedItems().first().getNameToDisplay()}\""
+            "\"${config.getContactDisplayInfo(getSelectedItems().first()).primaryName}\""
         } else {
             resources.getQuantityString(org.fossify.commons.R.plurals.delete_contacts, itemsCnt, itemsCnt)
         }
@@ -387,7 +392,8 @@ class ContactsAdapter(
         view.apply {
             setupViewBackground(activity)
             findViewById<ConstraintLayout>(org.fossify.commons.R.id.item_contact_frame)?.isSelected = selectedKeys.contains(contact.id)
-            val fullName = contact.getNameToDisplay()
+            val displayInfo = config.getContactDisplayInfo(contact)
+            val fullName = displayInfo.primaryName
             findViewById<TextView>(org.fossify.commons.R.id.item_contact_name).text = if (textToHighlight.isEmpty()) fullName else {
                 val normalizedFullName = fullName.normalizeString()
                 val normalizedSearchText = textToHighlight.normalizeString()
@@ -401,6 +407,13 @@ class ContactsAdapter(
             findViewById<TextView>(org.fossify.commons.R.id.item_contact_name).apply {
                 setTextColor(textColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
+            }
+
+            findViewById<TextView>(org.fossify.commons.R.id.item_contact_secondary)?.apply {
+                text = displayInfo.secondaryInfo
+                beVisibleIf(displayInfo.hasSecondaryInfo)
+                setTextColor(textColor.adjustAlpha(0.6f))
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.85f)
             }
 
             if (findViewById<TextView>(org.fossify.commons.R.id.item_contact_number) != null) {
